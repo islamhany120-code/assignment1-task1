@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+
+namespace ClinicSystem
+{
+    // ==========================
+    // Doctor Class
+    // ==========================
+    class Doctor
+    {
+        public int Id { get; private set; }
+        public string Name { get; set; }
+        public string Specialization { get; set; }
+
+        public Doctor(int id, string name, string specialization)
+        {
+            Id = id;
+            Name = name;
+            Specialization = specialization;
+        }
+
+        public void DisplayDoctor()
+        {
+            Console.WriteLine($"ID: {Id}");
+            Console.WriteLine($"Name: {Name}");
+            Console.WriteLine($"Specialization: {Specialization}");
+            Console.WriteLine("----------------------------");
+        }
+    }
+
+    // ==========================
+    // Appointment Class
+    // ==========================
+    class Appointment
+    {
+        public string PatientName { get; set; }
+        public DateTime AppointmentTime { get; set; }
+        public Doctor Doctor { get; set; }
+
+        public Appointment(string patientName, DateTime time, Doctor doctor)
+        {
+            PatientName = patientName;
+            AppointmentTime = time;
+            Doctor = doctor;
+        }
+
+        public void DisplayAppointment()
+        {
+            Console.WriteLine("Appointment Details:");
+            Console.WriteLine($"Patient: {PatientName}");
+            Console.WriteLine($"Doctor: {Doctor.Name}");
+            Console.WriteLine($"Specialization: {Doctor.Specialization}");
+            Console.WriteLine($"Date & Time: {AppointmentTime}");
+            Console.WriteLine("----------------------------------");
+        }
+    }
+
+    // ==========================
+    // Clinic Manager Class
+    // ==========================
+    class ClinicManager
+    {
+        private List<Doctor> doctors = new List<Doctor>();
+        private List<Appointment> appointments = new List<Appointment>();
+        private int nextDoctorId = 1;
+
+        public void AddDoctor(string name, string specialization)
+        {
+            doctors.Add(new Doctor(nextDoctorId++, name, specialization));
+            Console.WriteLine("Doctor added successfully!");
+        }
+
+        public void DisplayDoctors()
+        {
+            if (doctors.Count == 0)
+            {
+                Console.WriteLine("No doctors available.");
+                return;
+            }
+
+            foreach (var doctor in doctors)
+            {
+                doctor.DisplayDoctor();
+            }
+        }
+
+        public Doctor FindDoctor(int id)
+        {
+            foreach (var doctor in doctors)
+            {
+                if (doctor.Id == id)
+                    return doctor;
+            }
+            return null;
+        }
+
+        public void BookAppointment(string patientName, int doctorId, DateTime time)
+        {
+            Doctor doctor = FindDoctor(doctorId);
+
+            if (doctor == null)
+            {
+                Console.WriteLine("Doctor not found!");
+                return;
+            }
+
+            foreach (var app in appointments)
+            {
+                if (app.Doctor.Id == doctorId && app.AppointmentTime == time)
+                {
+                    Console.WriteLine("This time slot is already booked!");
+                    return;
+                }
+            }
+
+            appointments.Add(new Appointment(patientName, time, doctor));
+            Console.WriteLine("Appointment booked successfully!");
+        }
+
+        public void DisplayAppointments()
+        {
+            if (appointments.Count == 0)
+            {
+                Console.WriteLine("No appointments available.");
+                return;
+            }
+
+            foreach (var app in appointments)
+            {
+                app.DisplayAppointment();
+            }
+        }
+    }
+
+    // ==========================
+    // Main Program
+    // ==========================
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            ClinicManager manager = new ClinicManager();
+
+            // إضافة دكاترة افتراضيين
+            manager.AddDoctor("Dr. Ahmed", "Cardiology");
+            manager.AddDoctor("Dr. Sara", "Dermatology");
+            manager.AddDoctor("Dr. Ali", "Orthopedics");
+
+            bool running = true;
+
+            while (running)
+            {
+                Console.WriteLine("\n===== Clinic Appointment System =====");
+                Console.WriteLine("1. View Doctors");
+                Console.WriteLine("2. Book Appointment");
+                Console.WriteLine("3. View Appointments");
+                Console.WriteLine("4. Exit");
+                Console.Write("Choose option: ");
+
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        manager.DisplayDoctors();
+                        break;
+
+                    case "2":
+                        Console.Write("Enter patient name: ");
+                        string patient = Console.ReadLine();
+
+                        Console.Write("Enter doctor ID: ");
+                        if (!int.TryParse(Console.ReadLine(), out int docId))
+                        {
+                            Console.WriteLine("Invalid doctor ID!");
+                            break;
+                        }
+
+                        // إدخال التاريخ جزء جزء
+                        Console.Write("Enter year: ");
+                        if (!int.TryParse(Console.ReadLine(), out int year))
+                        {
+                            Console.WriteLine("Invalid year!");
+                            break;
+                        }
+
+                        Console.Write("Enter month (1-12): ");
+                        if (!int.TryParse(Console.ReadLine(), out int month))
+                        {
+                            Console.WriteLine("Invalid month!");
+                            break;
+                        }
+
+                        Console.Write("Enter day: ");
+                        if (!int.TryParse(Console.ReadLine(), out int day))
+                        {
+                            Console.WriteLine("Invalid day!");
+                            break;
+                        }
+
+                        Console.Write("Enter hour (0-23): ");
+                        if (!int.TryParse(Console.ReadLine(), out int hour))
+                        {
+                            Console.WriteLine("Invalid hour!");
+                            break;
+                        }
+
+                        Console.Write("Enter minute (0-59): ");
+                        if (!int.TryParse(Console.ReadLine(), out int minute))
+                        {
+                            Console.WriteLine("Invalid minute!");
+                            break;
+                        }
+
+                        try
+                        {
+                            DateTime time = new DateTime(year, month, day, hour, minute, 0);
+                            manager.BookAppointment(patient, docId, time);
+                        }
+                        catch
+                        {
+                            Console.WriteLine("Invalid date entered!");
+                        }
+
+                        break;
+
+                    case "3":
+                        manager.DisplayAppointments();
+                        break;
+
+                    case "4":
+                        running = false;
+                        break;
+
+                    default:
+                        Console.WriteLine("Invalid option!");
+                        break;
+                }
+            }
+        }
+    }
+}
