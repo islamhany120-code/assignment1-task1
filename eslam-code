@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+
+namespace MobileStoreApp
+{
+    // Mobile Class
+    class Mobile
+    {
+        public int Id { get; set; }
+        public string Brand { get; set; }
+        public string Model { get; set; }
+        public double Price { get; set; }
+
+        public Mobile(int id, string brand, string model, double price)
+        {
+            Id = id;
+            Brand = brand;
+            Model = model;
+            Price = price;
+        }
+
+        public void DisplayMobile()
+        {
+            Console.WriteLine($"{Id}. {Brand} {Model} - {Price} EGP");
+        }
+    }
+
+    // Store Class
+    class MobileStore
+    {
+        private List<Mobile> mobiles;
+
+        public MobileStore()
+        {
+            mobiles = new List<Mobile>();
+            SeedData();
+        }
+
+        private void SeedData()
+        {
+            mobiles.Add(new Mobile(1, "Samsung", "Galaxy S23", 32000));
+            mobiles.Add(new Mobile(2, "Apple", "iPhone 14", 42000));
+            mobiles.Add(new Mobile(3, "Xiaomi", "Redmi Note 12", 12000));
+            mobiles.Add(new Mobile(4, "Oppo", "Reno 8", 18000));
+        }
+
+        public void DisplayMobiles()
+        {
+            Console.WriteLine("\nAvailable Mobiles:");
+            foreach (Mobile mobile in mobiles)
+            {
+                mobile.DisplayMobile();
+            }
+        }
+
+        public Mobile GetMobileById(int id)
+        {
+            foreach (Mobile mobile in mobiles)
+            {
+                if (mobile.Id == id)
+                    return mobile;
+            }
+            return null;
+        }
+    }
+
+    // Order Class
+    class Order
+    {
+        public Mobile SelectedMobile { get; set; }
+        public int Quantity { get; set; }
+
+        public double CalculateTotalPrice()
+        {
+            return SelectedMobile.Price * Quantity;
+        }
+    }
+
+    // Main Program
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            MobileStore store = new MobileStore();
+            Order order = new Order();
+
+            Console.WriteLine("===== Welcome to Mobile Store =====");
+
+            store.DisplayMobiles();
+
+            Console.Write("\nEnter Mobile ID: ");
+            int mobileId = int.Parse(Console.ReadLine());
+
+            Mobile selectedMobile = store.GetMobileById(mobileId);
+
+            if (selectedMobile == null)
+            {
+                Console.WriteLine("Invalid Mobile ID!");
+                return;
+            }
+
+            order.SelectedMobile = selectedMobile;
+
+            Console.Write("Enter Quantity: ");
+            order.Quantity = int.Parse(Console.ReadLine());
+
+            double totalPrice = order.CalculateTotalPrice();
+
+            Console.WriteLine("\n===== Order Summary =====");
+            Console.WriteLine($"Mobile: {selectedMobile.Brand} {selectedMobile.Model}");
+            Console.WriteLine($"Price: {selectedMobile.Price} EGP");
+            Console.WriteLine($"Quantity: {order.Quantity}");
+            Console.WriteLine($"Total Price: {totalPrice} EGP");
+
+            Console.WriteLine("\nThank you for shopping with us!");
+        }
+    }
+}
